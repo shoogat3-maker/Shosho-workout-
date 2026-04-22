@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>جدول شوشو القوية</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --push: #FF6B6B;
+    --pull: #4ECDC4;
+    --legs-power: #FFE66D;
+    --legs-vol: #A8E6CF;
+    --skill: #C77DFF;
+    --rest: #74B9FF;
+    --combat: #FD79A8;
+    --dark: #0D0D0D;
+    --card-bg: #161616;
+    --border: #2a2a2a;
+    --text: #F0F0F0;
+    --muted: #888;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'Cairo', sans-serif;
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+    overflow-x: hidden;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 3rem;
+    position: relative;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 320px; height: 320px;
+    background: radial-gradient(circle, rgba(255,107,107,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header h1 {
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    font-weight: 900;
+    letter-spacing: -1px;
+    background: linear-gradient(135deg, #FF6B6B, #C77DFF, #4ECDC4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.5rem;
+  }
+  .header p {
+    color: var(--muted);
+    font-size: 1rem;
+  }
+
+  .week-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.5rem;
+    margin-bottom: 3rem;
+    max-width: 900px;
+    margin-inline: auto;
+  }
+  .day-pill {
+    border-radius: 12px;
+    padding: 0.75rem 0.5rem;
+    text-align: center;
+    font-size: 0.72rem;
+    font-weight: 700;
+    border: 1px solid transparent;
+    transition: transform .2s;
+    cursor: default;
+  }
+  .day-pill:hover { transform: translateY(-3px); }
+  .day-pill .num { font-size: 1.2rem; display: block; margin-bottom: 4px; }
+  .day-pill .label { display: block; line-height: 1.3; }
+  .pill-push   { background: rgba(255,107,107,.15); border-color: var(--push);   color: var(--push); }
+  .pill-legs-p { background: rgba(255,230,109,.15); border-color: var(--legs-power); color: var(--legs-power); }
+  .pill-pull   { background: rgba(78,205,196,.15);  border-color: var(--pull);   color: var(--pull); }
+  .pill-skill  { background: rgba(199,125,255,.15); border-color: var(--skill);  color: var(--skill); }
+  .pill-legs-v { background: rgba(168,230,207,.15); border-color: var(--legs-vol); color: var(--legs-vol); }
+  .pill-rest   { background: rgba(116,185,255,.15); border-color: var(--rest);   color: var(--rest); }
+  .pill-combat { background: rgba(253,121,168,.15); border-color: var(--combat); color: var(--combat); }
+
+  .section-title {
+    font-size: 1.5rem;
+    font-weight: 900;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.25rem;
+    max-width: 1100px;
+    margin-inline: auto;
+    margin-bottom: 3.5rem;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    transition: transform .25s, box-shadow .25s;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(0,0,0,.5);
+  }
+
+  .card-header {
+    padding: 1.1rem 1.25rem 0.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-header .day-badge {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: .5px;
+  }
+  .card-header h2 { font-size: 1.15rem; font-weight: 900; }
+  .card-header .emoji { font-size: 1.4rem; }
+  .card-body { padding: 1rem 1.25rem 1.25rem; }
+
+  .goal-tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 3px 12px;
+    border-radius: 20px;
+    margin-bottom: 1rem;
+    opacity: .85;
+  }
+
+  .block { margin-bottom: 1rem; }
+  .block-title {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 0.5rem;
+    opacity: .6;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .block-title::before {
+    content: '';
+    display: inline-block;
+    width: 3px; height: 10px;
+    border-radius: 2px;
+  }
+
+  .exercise-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.45rem 0;
+    border-bottom: 1px solid rgba(255,255,255,.04);
+    font-size: 0.88rem;
+  }
+  .exercise-row:last-child { border-bottom: none; }
+  .ex-name { font-weight: 600; }
+  .ex-sets {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 8px;
+    white-space: nowrap;
+  }
+
+  .theme-push .card-header { border-bottom-color: rgba(255,107,107,.2); }
+  .theme-push .day-badge { background: rgba(255,107,107,.2); color: var(--push); }
+  .theme-push .card-header h2 { color: var(--push); }
+  .theme-push .goal-tag { background: rgba(255,107,107,.15); color: var(--push); }
+  .theme-push .block-title::before { background: var(--push); }
+  .theme-push .ex-sets { background: rgba(255,107,107,.15); color: var(--push); }
+  .theme-push .card { border-color: rgba(255,107,107,.2); }
+
+  .theme-pull .card-header { border-bottom-color: rgba(78,205,196,.2); }
+  .theme-pull .day-badge { background: rgba(78,205,196,.2); color: var(--pull); }
+  .theme-pull .card-header h2 { color: var(--pull); }
+  .theme-pull .goal-tag { background: rgba(78,205,196,.15); color: var(--pull); }
+  .theme-pull .block-title::before { background: var(--pull); }
+  .theme-pull .ex-sets { background: rgba(78,205,196,.15); color: var(--pull); }
+  .theme-pull .card { border-color: rgba(78,205,196,.2); }
+
+  .theme-legs-p .card-header { border-bottom-color: rgba(255,230,109,.2); }
+  .theme-legs-p .day-badge { background: rgba(255,230,109,.2); color: var(--legs-power); }
+  .theme-legs-p .card-header h2 { color: var(--legs-power); }
+  .theme-legs-p .goal-tag { background: rgba(255,230,109,.15); color: var(--legs-power); }
+  .theme-legs-p .block-title::before { background: var(--legs-power); }
+  .theme-legs-p .ex-sets { background: rgba(255,230,109,.15); color: var(--legs-power); }
+  .theme-legs-p .card { border-color: rgba(255,230,109,.2); }
+
+  .theme-legs-v .card-header { border-bottom-color: rgba(168,230,207,.2); }
+  .theme-legs-v .day-badge { background: rgba(168,230,207,.2); color: var(--legs-vol); }
+  .theme-legs-v .card-header h2 { color: var(--legs-vol); }
+  .theme-legs-v .goal-tag { background: rgba(168,230,207,.15); color: var(--legs-vol); }
+  .theme-legs-v .block-title::before { background: var(--legs-vol); }
+  .theme-legs-v .ex-sets { background: rgba(168,230,207,.15); color: var(--legs-vol); }
+  .theme-legs-v .card { border-color: rgba(168,230,207,.2); }
+
+  .theme-skill .card-header { border-bottom-color: rgba(199,125,255,.2); }
+  .theme-skill .day-badge { background: rgba(199,125,255,.2); color: var(--skill); }
+  .theme-skill .card-header h2 { color: var(--skill); }
+  .theme-skill .goal-tag { background: rgba(199,125,255,.15); color: var(--skill); }
+  .theme-skill .block-title::before { background: var(--skill); }
+  .theme-skill .ex-sets { background: rgba(199,125,255,.15); color: var(--skill); }
+  .theme-skill .card { border-color: rgba(199,125,255,.2); }
+
+  .theme-rest .card-header { border-bottom-color: rgba(116,185,255,.2); }
+  .theme-rest .day-badge { background: rgba(116,185,255,.2); color: var(--rest); }
+  .theme-rest .card-header h2 { color: var(--rest); }
+  .theme-rest .goal-tag { background: rgba(116,185,255,.15); color: var(--rest); }
+  .theme-rest .block-title::before { background: var(--rest); }
+  .theme-rest .ex-sets { background: rgba(116,185,255,.15); color: var(--rest); }
+  .theme-rest .card { border-color: rgba(116,185,255,.2); }
+
+  .theme-combat .card-header { border-bottom-color: rgba(253,121,168,.2); }
+  .theme-combat .day-badge { background: rgba(253,121,168,.2); color: var(--combat); }
+  .theme-combat .card-header h2 { color: var(--combat); }
+  .theme-combat .goal-tag { background: rgba(253,121,168,.15); color: var(--combat); }
+  .theme-combat .block-title::before { background: var(--combat); }
+  .theme-combat .ex-sets { background: rgba(253,121,168,.15); color: var(--combat); }
+  .theme-combat .card { border-color: rgba(253,121,168,.2); }
+
+  .footer {
+    text-align: center;
+    margin-top: 2rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  @media (max-width: 600px) {
+    .week-grid { grid-template-columns: repeat(4, 1fr); }
+    .cards-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🔥 جدول شوشو القوية</h1>
+  <p>Hybrid Athlete</p>
+</div>
+
+<div class="week-grid">
+  <div class="day-pill pill-push"><span class="num">١</span><span class="label">Push<br>+ Combat</span></div>
+  <div class="day-pill pill-legs-p"><span class="num">٢</span><span class="label">Legs<br>Power</span></div>
+  <div class="day-pill pill-pull"><span class="num">٣</span><span class="label">Pull<br>+ Combat</span></div>
+  <div class="day-pill pill-skill"><span class="num">٤</span><span class="label">Skill<br>كالستنكس</span></div>
+  <div class="day-pill pill-legs-v"><span class="num">٥</span><span class="label">Legs<br>Volume</span></div>
+  <div class="day-pill pill-rest"><span class="num">٦</span><span class="label">Rest +<br>Light Run</span></div>
+  <div class="day-pill pill-combat"><span class="num">٧</span><span class="label">Run Int.<br>/ Combat</span></div>
+</div>
+
+<div style="max-width:1100px;margin-inline:auto;">
+  <div class="section-title">💪 Upper Body Days</div>
+</div>
+<div class="cards-grid">
+
+  <div class="card theme-push">
+    <div class="card-header">
+      <span class="emoji">🔴</span>
+      <h2>Push Day</h2>
+      <span class="day-badge">Day 1</span>
+    </div>
+    <div class="card-body">
+      <span class="goal-tag">صدر · تراي · كتف</span>
+      <div class="block">
+        <div class="block-title">الأساس</div>
+        <div class="exercise-row"><span class="ex-name">Bench Press</span><span class="ex-sets">4 × 4–6</span></div>
+        <div class="exercise-row"><span class="ex-name">Dips</span><span class="ex-sets">3 × 6–10</span></div>
+      </div>
+      <div class="block">
+        <div class="block-title">صدر – عزل</div>
+        <div class="exercise-row"><span class="ex-name">Chest Fly</span><span class="ex-sets">3 × 10–12</span></div>
+      </div>
+      <div class="block">
+        <div class="block-title">تراي سبس</div>
+        <div class="exercise-row"><span class="ex-name">Triceps Pushdown (Single)</span><span class="ex-sets">3 × 10–12</span></div>
+        <div class="exercise-row"><span class="ex-name">Overhead Triceps Ext.</span><span class="ex-sets">3 × 10–12</span></div>
+      </div>
+      <div class="block">
+        <div class="block-title">كتف</div>
+        <div class="exercise-row"><span class="ex-name">Shoulder Press</span><span class="ex-sets">3 × 8–10</span></div>
+        <div class="exercise-row"><span class="ex-name">Cable Lateral Raise</span><span class="ex-sets">3 × 12–15</span></div>
+        <div class="exercise-row"><span class="ex-name">Front Raise</span><span class="ex-sets">3 × 12–15</span></div>
+      </div>
+      <div class="block">
+        <div class="block-title">سواعد</div>
+        <div class="exercise-row"><span class="ex-name">Wrist Curls / Forearm</span><span class="ex-sets">2 × 15</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card theme-pull">
+    <div class="card-header">
+      <span class="emoji">🟢</span>
+      <h2>Pull Day</h2>
+      <span class="day-badge">Day 3</span>
+    </div>
+    <div class="card-body">
+      <span class="goal-tag">ظهر · بايسبس · تراب</span>
+      <div class="block">
+        <div class="block-title">الأساس</div>
+        <div class="exercise-row"><span class="ex-name">Lat Pullover</span><span class="ex-sets">3 × 8–10</span></div>
+        <div class="exercise-row"><span class="ex-name">Lat Pulldown</span><span class="ex-sets">4 × 8–10</span></div>
+        <div class="exercise-row"><span class="ex-name">Row (Barbell / Cable)</span><span class="ex-sets">4 × 6–10</span></div>
+      </div>
+      <div class="block">
+        <div class="block-title">ظهر</div>
+        <div class="exercise-row"><span class="ex-name">Face Pull</span><span class="ex-sets">3 × 12–15</span></div>
+        <div class="exercise-row"><span class="ex-name">Lower Back Ext.</span><span class="ex-sets">3 × 12–15</span></div>
+        <div class="exercise-row"><span class="ex-name">Upper Back Machine (اختياري)</span><span class="ex-sets">2 × 12</span></div>
+      </div>
+      <div class="block">
+        <div class="block-title">بايسبس</div>
+        <div class="exercise-row"><span class="ex-name">Bicep Curl</span><span class="ex-sets">3 × 10–12</span></div>
+        <div class="exercise-row"><span class="ex-name">Hammer Curl</span><span class="ex-sets">3 × 10–12</span></div>
+      </div>
+      <div class="block">
+        <div class="block-title">تراب</div>
+        <div class="exercise-row"><span class="ex-name">Shrugs / Trap Exercise</span><span class="ex-sets">3 × 12–15</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div style="max-width:1100px;margin-inline:auto;">
+  <div class="section-title">🦵 Leg Days</div>
+</div>
+<div class="cards-grid">
+
+  <div class="card theme-legs-p">
+    <div class="card-header">
+      <span class="emoji">🟡</span>
+      <h2>Legs Power</h2>
+      <span class="day-badge">Day 2</span>
+    </div>
+    <div class="card-body">
+      <span class="goal-tag">قوة + أرقام 🔥</span>
+      <div class="block">
+        <div class="block-title">🧱 الأساس – ثقيل</div>
+        <div class="exercise-row"><span class="ex-name">Barbell Back Squat</span><span class="ex-sets">4 × 4–6</span></div>
+        <div class="exercise-row"><span class="ex-name">Sumo Deadlift</span><span class="ex-sets">4 × 3–5</span></div>
+      </div>
+      <div class="block">
+        <div class="block-title">🍑 خلفية</div>
+        <div class="exercise-row"><span class="ex-name">Romanian Deadlift</span><span class="ex-sets">3 × 6–8</span></div>
+        <div class="exercise-row"><span class="ex-name">Hip Thrust (ثقيل)</span><span class="ex-sets">3 × 6–8</span></div>
+      </div>
+      <div class="block">
+        <div class="block-title">🎯 عزل</div>
+        <div class="exercise-row"><span class="ex-name">Lying Hamstring Curl</span><span class="ex-sets">3 × 8–12</span></div>
+        <div class="exercise-row"><span class="ex-name">Leg Extension</span><span class="ex-sets">3 × 10–12</span></div>
+        <div class="exercise-row"><span class="ex-name">Adductor Machine</span><span class="ex-sets">3 × 12–15</span></div>
+        <div class="exercise-row"><span class="ex-name">Abductor Machine</span><span class="ex-sets">3 × 12–15</span></div>
+      </div>
+      <div class="block">
+        <div class="block-title">🦵 سمانة</div>
+        <div class="exercise-row"><span class="ex-name">Standing Calf Raise</span><span class="ex-sets">3 × 10–12</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card theme-legs-v">
+    <div class="card-header">
+      <span class="emoji">🟩</span>
+      <h2>Legs Volume</h2>
+      <span class="day-badge">Day 5</span>
+    </div>
+    <div class="card-body">
+      <span class="goal-tag">نحت + امتلاء 😏</span>
+      <div class="block">
+        <div class="block-title">🧱 الأساس – متوسط</div>
+        <div class="exercise-row"><span class="ex-name">Bulgarian Split Squat</span><span class="ex-sets">3 × 8–12</span></div>
+        <div class="exercise-row"><span class="ex-name">Leg Press</span><span class="ex-sets">3 × 10–15</span></div>
+      </div>
+      <div class="block">
+        <div class="block-title">🍑 قلووت</div>
+        <div class="exercise-row"><span class="ex-name">Hip Thrust (متوسط)</span><span class="ex-sets">3 × 10–12</span></div>
+        <div class="exercise-row"><span class="ex-name">Cable Kickbacks</span><span class="ex-sets">3 × 12–15</span></div>
+      </div>
+      <div class="block">
+        <div class="block-title">🎯 عزل</div>
+        <div class="exercise-row"><span class="ex-name">Leg Extension (Drop Set 🔥)</span><span class="ex-sets">3 × 10–12</span></div>
+        <div class="exercise-row"><span class="ex-name">Seated Hamstring Curl</span><span class="ex-sets">3 × 12–15</span></div>
+        <div class="exercise-row"><span class="ex-name">Adductor Machine</span><span class="ex-sets">3 × 15</span></div>
+        <div class="exercise-row"><span class="ex-name">Abductor Machine</span><span class="ex-sets">3 × 15</span></div>
+      </div>
+      <div class="block">
+        <div class="block-title">🦵 سمانة</div>
+        <div class="exercise-row"><span class="ex-name">Seated Calf Raise</span><span class="ex-sets">3 × 12–15</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div style="max-width:1100px;margin-inline:auto;">
+  <div class="section-title">✨ Skill & Recovery</div>
+</div>
+<div class="cards-grid">
+
+  <div class="card theme-skill">
+    <div class="card-header">
+      <span class="emoji">🟣</span>
+      <h2>Skill Day</h2>
+      <span class="day-badge">Day 4</span>
+    </div>
+    <div class="card-body">
+      <span class="goal-tag">تحكم + كالستنكس</span>
+      <div class="block">
+        <div class="block-title">✨ Handstand – 10–15 دقيقة</div>
+        <div class="exercise-row"><span class="ex-name">Wall Hold</span><span class="ex-sets">—</span></div>
+        <div class="exercise-row"><span class="ex-name">Kick-ups</span><span class="ex-sets">—</span></div>
+        <div class="exercise-row"><span class="ex-name">توازن بدون جدار</span><span class="ex-sets">—</span></div>
+      </div>
+      <div class="block">
+        <div class="block-title">💪 Pull-ups</div>
+        <div class="exercise-row"><span class="ex-name">Pull-ups / Weighted</span><span class="ex-sets">3–4 × Max</span></div>
+      </div>
+      <div class="block">
+        <div class="block-title">💥 Dips + Push</div>
+        <div class="exercise-row"><span class="ex-name">Dips</span><span class="ex-sets">3 × 6–10</span></div>
+        <div class="exercise-row"><span class="ex-name">Decline / Archer Push-ups</span><span class="ex-sets">3 × Max</span></div>
+      </div>
+      <div class="block">
+        <div class="block-title">🧗 Hanging</div>
+        <div class="exercise-row"><span class="ex-name">Dead Hang</span><span class="ex-sets">Max Time</span></div>
+        <div class="exercise-row"><span class="ex-name">Leg Raises / Toes to Bar</span><span class="ex-sets">3 × Max</span></div>
+      </div>
+      <div class="block">
+        <div class="block-title">🧠 Core – 10 دقايق</div>
+        <div class="exercise-row"><span class="ex-name">Hollow Body Hold</span><span class="ex-sets">3 × 20–40 ث</span></div>
+        <div class="exercise-row"><span class="ex-name">Plank</span><span class="ex-sets">3 × 30–60 ث</span></div>
+        <div class="exercise-row"><span class="ex-name">Side Plank</span><span class="ex-sets">لكل جهة</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card theme-rest">
+    <div class="card-header">
+      <span class="emoji">🔵</span>
+      <h2>Rest Day</h2>
+      <span class="day-badge">Day 6</span>
+    </div>
+    <div class="card-body">
+      <span class="goal-tag">استرجاع + حركة خفيفة</span>
+      <div class="block">
+        <div class="block-title">نشاط خفيف</div>
+        <div class="exercise-row"><span class="ex-name">Light Run / Walk</span><span class="ex-sets">20–30 دق</span></div>
+        <div class="exercise-row"><span class="ex-name">Stretching / Mobility</span><span class="ex-sets">اختياري</span></div>
+      </div>
+      <div style="margin-top:1rem;padding:0.8rem;background:rgba(116,185,255,.07);border-radius:12px;font-size:.82rem;color:var(--muted);text-align:center;line-height:1.7;">
+        😴 الراحة جزء من التدريب<br>كلي + نام كويس اليوم هذا
+      </div>
+    </div>
+  </div>
+
+  <div class="card theme-combat">
+    <div class="card-header">
+      <span class="emoji">🩷</span>
+      <h2>Run / Combat</h2>
+      <span class="day-badge">Day 7</span>
+    </div>
+    <div class="card-body">
+      <span class="goal-tag">كارديو + كومبات</span>
+      <div class="block">
+        <div class="block-title">الخيارات</div>
+        <div class="exercise-row"><span class="ex-name">Run Intervals (HIIT)</span><span class="ex-sets">20–30 دق</span></div>
+        <div class="exercise-row"><span class="ex-name">Combat Session</span><span class="ex-sets">30–45 دق</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  🔥 كل يوم خطوة نحو النسخة الأفضل منك · حظ موفق يا بطلة
+</div>
+
+</body>
+</html>
